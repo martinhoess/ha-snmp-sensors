@@ -29,7 +29,10 @@ async def async_setup_entry(
     def add_new() -> None:
         new = [key for key in coordinator.data if key not in known]
         known.update(new)
-        async_add_entities(SnmpSensor(entry, entry.subentries[subentry_id], row) for subentry_id, row in new)
+        for subentry_id, row in new:
+            async_add_entities(
+                [SnmpSensor(entry, entry.subentries[subentry_id], row)], config_subentry_id=subentry_id
+            )
 
     add_new()
     entry.async_on_unload(coordinator.async_add_listener(add_new))
@@ -45,20 +48,23 @@ class SnmpSensor(CoordinatorEntity, SensorEntity):
         super().__init__(entry.runtime_data)
         self._key = (subentry.subentry_id, row)
         self._numeric = is_numeric(subentry.data)
-        name = row or subentry.title
         self._attr_unique_id = f"{subentry.subentry_id}_{row}" if row else subentry.subentry_id
-        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, entry.entry_id)}, name=entry.title)
+        # a device per subentry: Home Assistant shows only devices below a subentry, and one belongs to one of them
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, subentry.subentry_id)}, name=f"{entry.title} {subentry.title}"
+        )
         if self._numeric:
             self._attr_state_class = SensorStateClass.MEASUREMENT
         if subentry.data[CONF_TYPE] == TYPE_TEMPERATURE:
             self._attr_device_class = SensorDeviceClass.TEMPERATURE
             self._attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
-            self._attr_translation_key = "temperature"
-            self._attr_translation_placeholders = {"name": name}
+            # a single value gets its name from the device class
+            if row:
+                self._attr_translation_key = "temperature"
+                self._attr_translation_placeholders = {"name": row}
         else:
             self._attr_native_unit_of_measurement = subentry.data.get(CONF_UNIT_OF_MEASUREMENT)
-            # several columns can share the row names: "Disk 1 Health", "Disk 1 Bad sectors"
-            self._attr_name = f"{row} {subentry.title}" if row else name
+            self._attr_name = row  # None: named like the device
 
     @property
     def available(self) -> bool:

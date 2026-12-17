@@ -73,7 +73,7 @@ async def test_reconfigure_keeps_community_and_sensors(hass: HomeAssistant, entr
     assert entry.title == "Storage"
     assert entry.data == {"host": "192.0.2.11", "community": "secret", "scan_interval": 10}
     assert entry.runtime_data.update_interval.total_seconds() == 600
-    assert hass.states.get("sensor.nas_disk_2_temperature").state == "32"
+    assert hass.states.get("sensor.nas_disks_disk_2_temperature").state == "32"
 
 
 async def test_add_table(hass: HomeAssistant, entry: MockConfigEntry) -> None:
@@ -84,7 +84,7 @@ async def test_add_table(hass: HomeAssistant, entry: MockConfigEntry) -> None:
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"] == {"type": "other", "oid": TEMPS, "name_oid": NAMES, "unit_of_measurement": "K"}
     await hass.async_block_till_done()
-    state = hass.states.get("sensor.nas_disk_2_copy")
+    state = hass.states.get("sensor.nas_copy_disk_2")
     assert (state.state, state.attributes["unit_of_measurement"]) == ("32", "K")
 
 

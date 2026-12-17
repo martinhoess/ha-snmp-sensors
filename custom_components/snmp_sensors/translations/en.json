@@ -11,7 +11,7 @@
           "scan_interval": "Poll every"
         },
         "data_description": {
-          "name": "Name of the device in Home Assistant.",
+          "name": "Goes in front of the label of every sensor, e.g. \"NAS\".",
           "community": "Read community of the device, often \"public\"."
         }
       },
@@ -55,7 +55,7 @@
             "unit_of_measurement": "Unit"
           },
           "data_description": {
-            "name": "Name of the sensor. For a table it follows the row name (\"Disk 1 Health\"), for temperature tables it only labels this entry.",
+            "name": "Name of the sensor or table. Either becomes a device of that name, e.g. \"NAS Disks\".",
             "oid": "Numbers only, e.g. 1.3.6.1.2.1.1.3.0. For a table the column with the values, without row index.",
             "name_oid": "Tables only: the column with the row names, without row index.",
             "unit_of_measurement": "Other values only. Without a unit the value may be text."
@@ -71,7 +71,7 @@
             "unit_of_measurement": "Unit"
           },
           "data_description": {
-            "name": "Name of the sensor. For a table it follows the row name (\"Disk 1 Health\"), for temperature tables it only labels this entry.",
+            "name": "Name of the sensor or table. Either becomes a device of that name, e.g. \"NAS Disks\".",
             "oid": "Numbers only, e.g. 1.3.6.1.2.1.1.3.0. For a table the column with the values, without row index.",
             "name_oid": "Tables only: the column with the row names, without row index.",
             "unit_of_measurement": "Other values only. Without a unit the value may be text."

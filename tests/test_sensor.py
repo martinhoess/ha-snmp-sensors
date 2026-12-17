@@ -27,14 +27,14 @@ async def poll(hass: HomeAssistant, minutes: int = 6) -> None:
 
 def temps(hass: HomeAssistant) -> dict[str, str]:
     """State of every disk."""
-    return {n: hass.states.get(f"sensor.nas_disk_{n}_temperature").state for n in "1234"}
+    return {n: hass.states.get(f"sensor.nas_disks_disk_{n}_temperature").state for n in "1234"}
 
 
 async def test_table_is_mapped_by_name(hass: HomeAssistant, entry: MockConfigEntry) -> None:
     """The row order of the device (1, 3, 4, 2) must not matter."""
     assert temps(hass) == {"1": "31", "2": "32", "3": "33", "4": "34"}
-    state = hass.states.get("sensor.nas_disk_2_temperature")
-    assert state.name == "NAS Disk 2 temperature"
+    state = hass.states.get("sensor.nas_disks_disk_2_temperature")
+    assert state.name == "NAS Disks Disk 2 temperature"
     assert state.attributes["unit_of_measurement"] == "°C"
     assert state.attributes["device_class"] == "temperature"
     assert state.attributes["state_class"] == "measurement"
@@ -50,15 +50,20 @@ async def test_reordered_rows_keep_their_sensor(hass: HomeAssistant, entry: Mock
 
 
 async def test_single_value_and_text(hass: HomeAssistant, entry: MockConfigEntry) -> None:
-    """Temperature by OID, text without unit; all on one device."""
+    """Temperature by OID, text without unit; one device per sensor or table."""
     assert hass.states.get("sensor.nas_system_temperature").state == "45"
     text = hass.states.get("sensor.nas_firmware")
     assert text.state == "v7"
     assert "state_class" not in text.attributes
-    assert len(dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)) == 1
+    assert text.name == "NAS Firmware"
+    devices = {d.id: d for d in dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)}
+    assert {d.name for d in devices.values()} == {"NAS System", "NAS Disks", "NAS Firmware"}
     entities = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
     assert len(entities) == 6
-    assert len({e.device_id for e in entities}) == 1
+    for entity in entities:
+        device = devices[entity.device_id]
+        assert entity.config_subentry_id == device.config_subentry_id
+        assert device.name == f"NAS {entry.subentries[device.config_subentry_id].title}"
 
 
 async def test_missing_row_and_new_row(hass: HomeAssistant, entry: MockConfigEntry, device) -> None:
@@ -67,7 +72,7 @@ async def test_missing_row_and_new_row(hass: HomeAssistant, entry: MockConfigEnt
     device.oids[f"{NAMES}.7"], device.oids[f"{TEMPS}.7"] = "Disk 5", 35
     await poll(hass)
     assert temps(hass) == {"1": "31", "2": "unavailable", "3": "33", "4": "34"}
-    assert hass.states.get("sensor.nas_disk_5_temperature").state == "35"
+    assert hass.states.get("sensor.nas_disks_disk_5_temperature").state == "35"
 
 
 async def test_duplicate_and_empty_names_give_no_wrong_value(
@@ -119,12 +124,13 @@ async def test_interval_per_device(hass: HomeAssistant, device, interval: int, p
 
 
 async def test_removed_sensor_leaves_no_entities(hass: HomeAssistant, entry: MockConfigEntry) -> None:
-    """Deleting the table removes its four entities and nothing else."""
+    """Deleting the table removes its device and four entities, nothing else."""
     table = next(s for s in entry.subentries.values() if s.title == "Disks")
     hass.config_entries.async_remove_subentry(entry, table.subentry_id)
     await hass.async_block_till_done()
     entities = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
     assert {e.entity_id for e in entities} == {"sensor.nas_system_temperature", "sensor.nas_firmware"}
+    assert len(dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)) == 2
 
 
 async def test_table_to_single_value(hass: HomeAssistant, entry: MockConfigEntry) -> None:
@@ -170,17 +176,21 @@ async def test_broken_table_at_start(hass: HomeAssistant, device) -> None:
 
 
 async def test_two_columns_share_the_row_names(hass: HomeAssistant, device) -> None:
-    """Other values carry the label, so the sensors can be told apart."""
+    """The devices tell them apart, for temperatures as well."""
     entry = MockConfigEntry(
         domain=DOMAIN, title="NAS", data=DATA,
-        subentries_data=[sub(title, {**TABLE, "type": "other"}) for title in ("Health", "Bad sectors")],
+        subentries_data=[
+            *(sub(title, {**TABLE, "type": "other"}) for title in ("Health", "Bad sectors")),
+            *(sub(title, TABLE) for title in ("Now", "Maximum")),
+        ],
     )
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    assert hass.states.get("sensor.nas_disk_2_health").state == "32"
-    assert hass.states.get("sensor.nas_disk_2_bad_sectors").name == "NAS Disk 2 Bad sectors"
-    assert len(hass.states.async_all("sensor")) == 8
+    assert hass.states.get("sensor.nas_health_disk_2").state == "32"
+    assert hass.states.get("sensor.nas_bad_sectors_disk_2").name == "NAS Bad sectors Disk 2"
+    assert hass.states.get("sensor.nas_maximum_disk_2_temperature").state == "32"
+    assert len(hass.states.async_all("sensor")) == 16
 
 
 async def test_unload(hass: HomeAssistant, entry: MockConfigEntry) -> None:

@@ -68,14 +68,11 @@ async def async_unload_entry(hass: HomeAssistant, entry: SnmpConfigEntry) -> Non
 
 
 def _remove_stale_entities(hass: HomeAssistant, entry: SnmpConfigEntry) -> None:
-    """Remove entities of deleted sensors and of sensors switched between single value and table.
-
-    Home Assistant only does this for entities tied to a subentry. Ours are not, because a device
-    belongs to exactly one subentry and all sensors shall share the device.
-    """
+    """Remove entities of sensors switched between single value and table; deleted ones are up to HA."""
     registry = er.async_get(hass)
     for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
-        subentry_id, _, row = entity.unique_id.partition("_")
-        subentry = entry.subentries.get(subentry_id)
-        if subentry is None or bool(row) != bool(subentry.data.get(CONF_NAME_OID)):
+        if (subentry := entry.subentries.get(entity.config_subentry_id)) is None:
+            continue
+        is_row = entity.unique_id != subentry.subentry_id
+        if is_row != bool(subentry.data.get(CONF_NAME_OID)):
             registry.async_remove(entity.entity_id)
