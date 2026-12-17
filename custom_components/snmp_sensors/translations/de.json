@@ -1,0 +1,109 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "SNMP-Gerät",
+        "description": "Gerät mit SNMP v2c. Es wird nur gelesen. Die Sensoren fügst du danach hinzu.",
+        "data": {
+          "name": "Name",
+          "host": "Host",
+          "community": "Community",
+          "scan_interval": "Abfrage alle"
+        },
+        "data_description": {
+          "name": "So heißt das Gerät in Home Assistant.",
+          "community": "Lese-Community des Geräts, oft „public“."
+        }
+      },
+      "reconfigure": {
+        "title": "SNMP-Gerät ändern",
+        "data": {
+          "name": "Name",
+          "host": "Host",
+          "community": "Community",
+          "scan_interval": "Abfrage alle"
+        },
+        "data_description": {
+          "community": "Leer lassen, um die gespeicherte Community zu behalten."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Keine Antwort. Host oder Community stimmt nicht, oder SNMP v2c ist am Gerät aus.",
+      "required": "Darf nicht leer sein."
+    },
+    "abort": {
+      "already_configured": "Dieses Gerät ist schon eingerichtet."
+    }
+  },
+  "config_subentries": {
+    "sensor": {
+      "entry_type": "Sensor",
+      "initiate_flow": {
+        "user": "Sensor hinzufügen",
+        "reconfigure": "Sensor ändern"
+      },
+      "step": {
+        "user": {
+          "title": "Sensor hinzufügen",
+          "description": "Ein einzelner Wert, oder mit einer OID der Namen eine ganze Tabelle: Dann entsteht je Zeile ein Sensor, der so heißt wie die Zeile auf dem Gerät.",
+          "data": {
+            "name": "Bezeichnung",
+            "type": "Art",
+            "oid": "OID",
+            "name_oid": "OID der Namen",
+            "unit_of_measurement": "Einheit"
+          },
+          "data_description": {
+            "name": "Name des Sensors. Bei einer Tabelle steht er hinter dem Zeilennamen („Disk 1 Zustand“), bei Temperaturtabellen benennt er nur diesen Eintrag.",
+            "oid": "Nur Zahlen, z. B. 1.3.6.1.2.1.1.3.0. Bei einer Tabelle die Spalte mit den Werten, ohne Zeilennummer.",
+            "name_oid": "Nur für Tabellen: die Spalte mit den Zeilennamen, ohne Zeilennummer.",
+            "unit_of_measurement": "Nur für sonstige Werte. Ohne Einheit darf der Wert auch Text sein."
+          }
+        },
+        "reconfigure": {
+          "title": "Sensor ändern",
+          "data": {
+            "name": "Bezeichnung",
+            "type": "Art",
+            "oid": "OID",
+            "name_oid": "OID der Namen",
+            "unit_of_measurement": "Einheit"
+          },
+          "data_description": {
+            "name": "Name des Sensors. Bei einer Tabelle steht er hinter dem Zeilennamen („Disk 1 Zustand“), bei Temperaturtabellen benennt er nur diesen Eintrag.",
+            "oid": "Nur Zahlen, z. B. 1.3.6.1.2.1.1.3.0. Bei einer Tabelle die Spalte mit den Werten, ohne Zeilennummer.",
+            "name_oid": "Nur für Tabellen: die Spalte mit den Zeilennamen, ohne Zeilennummer.",
+            "unit_of_measurement": "Nur für sonstige Werte. Ohne Einheit darf der Wert auch Text sein."
+          }
+        }
+      },
+      "error": {
+        "cannot_connect": "Keine Antwort. Host oder Community stimmt nicht, oder SNMP v2c ist am Gerät aus.",
+        "required": "Darf nicht leer sein.",
+        "invalid_oid": "Keine gültige OID. Erlaubt sind nur Zahlen mit Punkten.",
+        "unit_not_allowed": "Temperaturen sind immer in °C, die Einheit leer lassen.",
+        "no_value": "Das Gerät hat unter dieser OID keinen Wert. Bei Einzelwerten endet sie meist auf .0.",
+        "no_rows": "Keine Zeilen gefunden, die in beiden Spalten vorkommen.",
+        "names_not_unique": "Mehrere Zeilen haben denselben Namen.",
+        "table_unreadable": "Die Tabelle lässt sich nicht vollständig lesen: Fehler vom Gerät oder über 500 Zeilen.",
+        "not_numeric": "Unter dieser OID steht keine Zahl."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "temperature": {
+        "name": "{name} Temperatur"
+      }
+    }
+  },
+  "selector": {
+    "type": {
+      "options": {
+        "temperature": "Temperatur (°C)",
+        "other": "Sonstiger Wert"
+      }
+    }
+  }
+}

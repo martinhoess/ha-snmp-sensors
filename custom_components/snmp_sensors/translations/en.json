@@ -1,0 +1,109 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "SNMP device",
+        "description": "Device with SNMP v2c. It is only read. Add the sensors afterwards.",
+        "data": {
+          "name": "Name",
+          "host": "Host",
+          "community": "Community",
+          "scan_interval": "Poll every"
+        },
+        "data_description": {
+          "name": "Name of the device in Home Assistant.",
+          "community": "Read community of the device, often \"public\"."
+        }
+      },
+      "reconfigure": {
+        "title": "Change SNMP device",
+        "data": {
+          "name": "Name",
+          "host": "Host",
+          "community": "Community",
+          "scan_interval": "Poll every"
+        },
+        "data_description": {
+          "community": "Leave empty to keep the stored community."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "No answer. Wrong host or community, or SNMP v2c is disabled on the device.",
+      "required": "Must not be empty."
+    },
+    "abort": {
+      "already_configured": "This device is already set up."
+    }
+  },
+  "config_subentries": {
+    "sensor": {
+      "entry_type": "Sensor",
+      "initiate_flow": {
+        "user": "Add sensor",
+        "reconfigure": "Change sensor"
+      },
+      "step": {
+        "user": {
+          "title": "Add sensor",
+          "description": "A single value, or with a name OID a whole table: every row becomes a sensor named like the row on the device.",
+          "data": {
+            "name": "Label",
+            "type": "Type",
+            "oid": "OID",
+            "name_oid": "Name OID",
+            "unit_of_measurement": "Unit"
+          },
+          "data_description": {
+            "name": "Name of the sensor. For a table it follows the row name (\"Disk 1 Health\"), for temperature tables it only labels this entry.",
+            "oid": "Numbers only, e.g. 1.3.6.1.2.1.1.3.0. For a table the column with the values, without row index.",
+            "name_oid": "Tables only: the column with the row names, without row index.",
+            "unit_of_measurement": "Other values only. Without a unit the value may be text."
+          }
+        },
+        "reconfigure": {
+          "title": "Change sensor",
+          "data": {
+            "name": "Label",
+            "type": "Type",
+            "oid": "OID",
+            "name_oid": "Name OID",
+            "unit_of_measurement": "Unit"
+          },
+          "data_description": {
+            "name": "Name of the sensor. For a table it follows the row name (\"Disk 1 Health\"), for temperature tables it only labels this entry.",
+            "oid": "Numbers only, e.g. 1.3.6.1.2.1.1.3.0. For a table the column with the values, without row index.",
+            "name_oid": "Tables only: the column with the row names, without row index.",
+            "unit_of_measurement": "Other values only. Without a unit the value may be text."
+          }
+        }
+      },
+      "error": {
+        "cannot_connect": "No answer. Wrong host or community, or SNMP v2c is disabled on the device.",
+        "required": "Must not be empty.",
+        "invalid_oid": "Not a valid OID. Use numbers and dots only.",
+        "unit_not_allowed": "Temperatures are always in °C, leave the unit empty.",
+        "no_value": "The device has no value at this OID. For single values it usually ends in .0.",
+        "no_rows": "No rows found that exist in both columns.",
+        "names_not_unique": "Several rows have the same name.",
+        "table_unreadable": "The table cannot be read completely: error from the device or more than 500 rows.",
+        "not_numeric": "The value at this OID is not a number."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "temperature": {
+        "name": "{name} temperature"
+      }
+    }
+  },
+  "selector": {
+    "type": {
+      "options": {
+        "temperature": "Temperature (°C)",
+        "other": "Other value"
+      }
+    }
+  }
+}
