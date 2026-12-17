@@ -16,7 +16,7 @@ from homeassistant.util import dt as dt_util
 
 from custom_components.snmp_sensors.client import DOMAIN, _plain, normalize_oid, to_number
 
-from .conftest import DATA, NAMES, SYSTEM, TABLE, TEMPS, sub
+from .conftest import DATA, FIRMWARE, NAMES, SYSTEM, TABLE, TEMPS, sub
 
 
 async def poll(hass: HomeAssistant, minutes: int = 6) -> None:
@@ -133,6 +133,34 @@ async def test_removed_sensor_leaves_no_entities(hass: HomeAssistant, entry: Moc
     assert len(dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)) == 2
 
 
+async def test_sensor_removed_during_the_first_poll(
+    hass: HomeAssistant, entry: MockConfigEntry, device, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Two sensors deleted in a row: the second one goes while the reload after the first one reads the device."""
+    system = next(s for s in entry.subentries.values() if s.title == "System")
+
+    def remove(oid: str) -> None:
+        if oid == FIRMWARE:  # System has been read by now
+            device.on_get = None
+            hass.config_entries.async_remove_subentry(entry, system.subentry_id)
+
+    device.on_get = remove
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert device.on_get is None
+    assert "Error while setting up" not in caplog.text
+    assert entry.state is ConfigEntryState.LOADED
+    assert hass.states.get("sensor.nas_system_temperature") is None
+    assert temps(hass)["2"] == "32"
+
+
+async def test_long_text_is_cut(hass: HomeAssistant, entry: MockConfigEntry, device) -> None:
+    """Home Assistant takes at most 255 characters."""
+    device.oids[FIRMWARE] = "x" * 300
+    await poll(hass)
+    assert hass.states.get("sensor.nas_firmware").state == "x" * 255
+
+
 async def test_table_to_single_value(hass: HomeAssistant, entry: MockConfigEntry) -> None:
     """Switching the kind removes the row entities."""
     table = next(s for s in entry.subentries.values() if s.data == TABLE)
@@ -147,7 +175,7 @@ async def test_table_to_single_value(hass: HomeAssistant, entry: MockConfigEntry
 async def test_broken_table_leaves_the_rest_alone(
     hass: HomeAssistant, entry: MockConfigEntry, device, caplog: pytest.LogCaptureFixture
 ) -> None:
-    """Only the sensors of the table go, with one warning, and they come back."""
+    """Only the sensors of the table go, with one warning per failure, and they come back."""
     device.silent = NAMES
     await poll(hass)
     await poll(hass, 12)
@@ -157,6 +185,9 @@ async def test_broken_table_leaves_the_rest_alone(
     device.silent = ""
     await poll(hass, 18)
     assert temps(hass)["2"] == "32"
+    device.silent = NAMES
+    await poll(hass, 24)
+    assert caplog.text.count("Disks cannot be read") == 2
 
 
 async def test_broken_table_at_start(hass: HomeAssistant, device) -> None:

@@ -34,7 +34,7 @@ Then add sensors to the entry (**Add sensor**):
 
 | Field | Description |
 | :---- | :---------- |
-| Label | name of the sensor or table, which becomes a device of that name, e.g. `NAS Disks` |
+| Label | name of the sensor or table, e.g. `Disks`; it becomes a device with the entry name in front, e.g. `NAS Disks` |
 | Type | temperature in °C, or any other value |
 | OID | the value, or for a table the column with the values |
 | Name OID | tables only: the column with the row names |
@@ -60,7 +60,8 @@ the order of their bays, which is why the index is of no use.
 ## Good to know
 
 - A row that disappears becomes unavailable, a new row gets its sensor at the next poll.
-- If two rows have the same name, neither gets a value.
+- If two rows have the same name, neither gets a value, the other rows do. The dialog refuses the table only if no other
+  row has a value.
 - Tables may have up to 500 rows.
 - If one sensor or table cannot be read, only its sensors are unavailable.
 - SNMP v2c sends the community unencrypted. Use a read-only community.

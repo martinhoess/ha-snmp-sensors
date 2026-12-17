@@ -8,6 +8,7 @@ from typing import Any
 from unittest.mock import patch
 
 from pyasn1.codec.ber import decoder, encoder
+from pyasn1.error import PyAsn1Error
 from pysnmp.proto import api
 from pysnmp.proto.rfc1902 import Integer32, OctetString
 from pysnmp.proto.rfc1905 import endOfMibView, noSuchObject
@@ -166,8 +167,10 @@ async def test_duplicate_without_value(hass: HomeAssistant, agent: Agent) -> Non
     assert await SnmpDevice(hass, DATA).async_read(TABLE) == ({"Disk 2": 32}, {"Disk 1"})
 
 
-async def test_malformed_host(hass: HomeAssistant) -> None:
-    """A host name that cannot be encoded ("nas..local") is an ordinary connection error."""
-    error = UnicodeEncodeError("idna", "nas..local", 4, 5, "label empty")
+@pytest.mark.parametrize(
+    "error", [UnicodeEncodeError("idna", "nas..local", 4, 5, "label empty"), PyAsn1Error("malformed")]
+)
+async def test_library_errors(hass: HomeAssistant, error: Exception) -> None:
+    """A host name that cannot be encoded ("nas..local") or broken data is an ordinary connection error."""
     with patch.object(client.UdpTransportTarget, "create", side_effect=error), pytest.raises(SnmpError):
         await SnmpDevice(hass, {**DATA, "host": "nas..local"}).async_get(client.SYS_DESCR)

@@ -203,9 +203,9 @@ class SensorSubentryFlow(ConfigSubentryFlow):
             return {"base": "table_unreadable"}
         except SnmpError:
             return {"base": "cannot_connect"}
-        if duplicates:
-            return {CONF_NAME_OID: "names_not_unique"}
         if not values:
+            if duplicates:
+                return {CONF_NAME_OID: "names_not_unique"}
             return {"base": "no_rows" if CONF_NAME_OID in data else "no_value"}
         if is_numeric(data) and all(to_number(value) is None for value in values.values()):
             return {CONF_OID: "not_numeric"}

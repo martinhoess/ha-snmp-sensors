@@ -27,7 +27,8 @@ async def async_setup_entry(
 
     @callback
     def add_new() -> None:
-        new = [key for key in coordinator.data if key not in known]
+        # a sensor deleted during the poll is still in the data until the reload that follows
+        new = [key for key in coordinator.data if key not in known and key[0] in entry.subentries]
         known.update(new)
         for subentry_id, row in new:
             async_add_entities(

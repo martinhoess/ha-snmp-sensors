@@ -55,7 +55,7 @@
             "unit_of_measurement": "Einheit"
           },
           "data_description": {
-            "name": "Name des Sensors oder der Tabelle. Beides wird ein eigenes Gerät, das so heißt, z. B. „NAS Disks“.",
+            "name": "Name des Sensors oder der Tabelle, z. B. „Disks“. Daraus wird ein eigenes Gerät mit dem Namen des Eintrags davor, z. B. „NAS Disks“.",
             "oid": "Nur Zahlen, z. B. 1.3.6.1.2.1.1.3.0. Bei einer Tabelle die Spalte mit den Werten, ohne Zeilennummer.",
             "name_oid": "Nur für Tabellen: die Spalte mit den Zeilennamen, ohne Zeilennummer.",
             "unit_of_measurement": "Nur für sonstige Werte. Ohne Einheit darf der Wert auch Text sein."
@@ -71,7 +71,7 @@
             "unit_of_measurement": "Einheit"
           },
           "data_description": {
-            "name": "Name des Sensors oder der Tabelle. Beides wird ein eigenes Gerät, das so heißt, z. B. „NAS Disks“.",
+            "name": "Name des Sensors oder der Tabelle, z. B. „Disks“. Daraus wird ein eigenes Gerät mit dem Namen des Eintrags davor, z. B. „NAS Disks“.",
             "oid": "Nur Zahlen, z. B. 1.3.6.1.2.1.1.3.0. Bei einer Tabelle die Spalte mit den Werten, ohne Zeilennummer.",
             "name_oid": "Nur für Tabellen: die Spalte mit den Zeilennamen, ohne Zeilennummer.",
             "unit_of_measurement": "Nur für sonstige Werte. Ohne Einheit darf der Wert auch Text sein."
@@ -85,7 +85,7 @@
         "unit_not_allowed": "Temperaturen sind immer in °C, die Einheit leer lassen.",
         "no_value": "Das Gerät hat unter dieser OID keinen Wert. Bei Einzelwerten endet sie meist auf .0.",
         "no_rows": "Keine Zeilen gefunden, die in beiden Spalten vorkommen.",
-        "names_not_unique": "Mehrere Zeilen haben denselben Namen.",
+        "names_not_unique": "Mehrere Zeilen haben denselben Namen, und keine andere hat einen Wert.",
         "table_unreadable": "Die Tabelle lässt sich nicht vollständig lesen: Fehler vom Gerät oder über 500 Zeilen.",
         "not_numeric": "Unter dieser OID steht keine Zahl."
       }

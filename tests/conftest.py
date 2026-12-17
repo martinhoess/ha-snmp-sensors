@@ -34,6 +34,7 @@ class FakeDevice:
         self.silent = ""  # OIDs below this prefix get no answer
         self.broken = False  # every walk ends with an error status
         self.calls = 0
+        self.on_get: Any = None  # called with the OID of every get
         self.oids: dict[str, int | str] = {SYS_DESCR: "Example NAS", SYSTEM: 45, FIRMWARE: "v7"}
         for index, (name, temp) in enumerate((("Disk 1", 31), ("Disk 3", 33), ("Disk 4", 34), ("Disk 2", 32))):
             self.oids[f"{NAMES}.{index}"] = name
@@ -51,6 +52,8 @@ class FakeDevice:
         """Stand in for pysnmp get_cmd."""
         self.calls += 1
         oid = args[-1]
+        if self.on_get:
+            self.on_get(oid)
         if self._mute(oid):
             return "No SNMP response received before timeout", 0, 0, ()
         return None, 0, 0, ((ObjectName(oid), self._value(oid)),)

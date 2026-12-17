@@ -110,13 +110,26 @@ async def test_sensor_errors(
 
 
 async def test_sensor_duplicate_names_and_offline(hass: HomeAssistant, entry: MockConfigEntry, device) -> None:
-    """Names must tell the rows apart."""
-    device.oids[f"{NAMES}.1"] = "Disk 1"
+    """At least one name must tell its row apart."""
+    for index in range(4):
+        device.oids[f"{NAMES}.{index}"] = "Disk 1"
     result = await add_sensor(hass, entry, {"name": "Test", **TABLE})
     assert result["errors"] == {"name_oid": "names_not_unique"}
     device.offline = True
     result = await hass.config_entries.subentries.async_configure(result["flow_id"], {"name": "Test", **TABLE})
     assert result["errors"] == {"base": "cannot_connect"}
+
+
+async def test_table_with_some_unusable_rows(hass: HomeAssistant, entry: MockConfigEntry, device) -> None:
+    """Two rows of the same name and one without a number do not stop the rest."""
+    device.oids[f"{NAMES}.1"] = "Disk 1"
+    device.oids[f"{TEMPS}.2"] = "n/a"
+    result = await add_sensor(hass, entry, {"name": "Copy", **TABLE})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.nas_copy_disk_1_temperature") is None
+    assert hass.states.get("sensor.nas_copy_disk_2_temperature").state == "32"
+    assert hass.states.get("sensor.nas_copy_disk_4_temperature").state == "unknown"
 
 
 async def test_unreadable_table(hass: HomeAssistant, entry: MockConfigEntry, device) -> None:

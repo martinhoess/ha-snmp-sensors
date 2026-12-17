@@ -10,7 +10,7 @@ Beispieladressen kommen aus `192.0.2.0/24`.
 uv run -q --python 3.14 --no-project --with-requirements requirements_test.txt python -m pytest -q -p no:cacheprovider
 ```
 
-- Stand 2026-12-17: 52 grün (HA 2026.12.2).
+- Stand 2026-12-17: 56 grün (HA 2026.12.2).
 - `requirements_test.txt` pinnt `pytest-homeassistant` (Paketversion = HA-Version) und `pysnmp` in der Version aus
   `homeassistant/components/snmp/manifest.json` derselben HA-Version. Beide ziehen zusammen mit; `hacs.json` →
   `homeassistant` ist die Mindestversion.
@@ -18,8 +18,8 @@ uv run -q --python 3.14 --no-project --with-requirements requirements_test.txt p
   (`homeassistant/requirements.py`), so läuft immer die Version, die HA selbst nutzt.
 - `pytest.ini` braucht `-p no:respx`, sonst bricht der Start am httpx-Alias.
 - `tests/test_protocol.py` prüft `client.py` mit dem echten pysnmp gegen einen kleinen SNMP-Agenten auf 127.0.0.1 (Walk,
-  Fehler mitten im Walk, Endlosschleife, Umsortieren, falsche Community). Die übrigen Tests ersetzen das Netz durch ein
-  erfundenes Gerät (`tests/conftest.py`).
+  Fehler mitten im Walk, Endlosschleife, Umsortieren, falsche Community, Fehler aus pysnmp). Die übrigen Tests
+  ersetzen das Netz durch ein erfundenes Gerät (`tests/conftest.py`).
 - Nach Änderungen an `client.py` gehört ein Lesetest gegen ein echtes Gerät dazu: einzelner Wert, Tabelle, falsche
   Community.
 - `hassfest` lokal (Beleg 2026-12-17: „Invalid integrations: 0“), Core-Skripte im Tag der Testversion:

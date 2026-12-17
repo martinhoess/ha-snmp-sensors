@@ -55,7 +55,7 @@
             "unit_of_measurement": "Unit"
           },
           "data_description": {
-            "name": "Name of the sensor or table. Either becomes a device of that name, e.g. \"NAS Disks\".",
+            "name": "Name of the sensor or table, e.g. \"Disks\". It becomes a device with the name of the entry in front, e.g. \"NAS Disks\".",
             "oid": "Numbers only, e.g. 1.3.6.1.2.1.1.3.0. For a table the column with the values, without row index.",
             "name_oid": "Tables only: the column with the row names, without row index.",
             "unit_of_measurement": "Other values only. Without a unit the value may be text."
@@ -71,7 +71,7 @@
             "unit_of_measurement": "Unit"
           },
           "data_description": {
-            "name": "Name of the sensor or table. Either becomes a device of that name, e.g. \"NAS Disks\".",
+            "name": "Name of the sensor or table, e.g. \"Disks\". It becomes a device with the name of the entry in front, e.g. \"NAS Disks\".",
             "oid": "Numbers only, e.g. 1.3.6.1.2.1.1.3.0. For a table the column with the values, without row index.",
             "name_oid": "Tables only: the column with the row names, without row index.",
             "unit_of_measurement": "Other values only. Without a unit the value may be text."
@@ -85,7 +85,7 @@
         "unit_not_allowed": "Temperatures are always in °C, leave the unit empty.",
         "no_value": "The device has no value at this OID. For single values it usually ends in .0.",
         "no_rows": "No rows found that exist in both columns.",
-        "names_not_unique": "Several rows have the same name.",
+        "names_not_unique": "Several rows have the same name, and no other row has a value.",
         "table_unreadable": "The table cannot be read completely: error from the device or more than 500 rows.",
         "not_numeric": "The value at this OID is not a number."
       }
